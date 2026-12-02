@@ -112,7 +112,14 @@ section{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:64px 1
 .tuft{display:block;width:28px;height:58px;margin:0 auto;border-radius:4px 4px 14px 14px;background:repeating-linear-gradient(90deg,#8f2a3f 0 3px,#c9566b 3px 5px)}
 .fing{position:absolute;left:50%;top:70px;margin-left:18px;font-size:30px;z-index:4;pointer-events:none;animation:fg 1.6s ease-in-out infinite}
 @keyframes fg{0%{transform:translateY(0)}60%,100%{transform:translateY(60px)}}
-.cd{font-size:15px;white-space:nowrap;margin-top:18px;color:var(--wine);font-weight:600;letter-spacing:.02em}
+.countdown-wrap{margin:20px auto 0;max-width:360px}
+.countdown-title{margin-bottom:8px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(90,35,48,.72)}
+.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.countdown-unit{min-width:0;padding:10px 4px 8px;border:1px solid rgba(201,162,75,.72);border-radius:14px;background:rgba(255,250,240,.82);box-shadow:0 7px 18px rgba(110,31,47,.08)}
+.countdown-unit strong{display:block;font:500 26px/1 var(--pf);color:var(--wine)}
+.countdown-unit span{display:block;margin-top:5px;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8a6a6f}
+.countdown.finished .countdown-unit{display:none}
+.countdown.finished::before{content:"Today is the day";grid-column:1/-1;padding:12px;border:1px solid rgba(201,162,75,.72);border-radius:14px;font:500 20px var(--pf);color:var(--wine);background:rgba(255,250,240,.82)}
 .btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:999px;background:var(--wine);color:#fff3d8;font:600 14px var(--ms);text-decoration:none;border:1.5px solid var(--wine);cursor:pointer}
 .btn.g{background:transparent;color:var(--wine)}
 .btn.rsvp{background:linear-gradient(135deg,#7c2639,#571221);border-color:var(--gold);color:#f7e5ad;box-shadow:0 5px 13px rgba(110,31,47,.2)}
@@ -267,7 +274,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="roll" id="roll"><div class="tas" id="tas"><span class="cord"></span><span class="knot"></span><span class="tuft"></span></div></div>
       <div class="fing" id="fing">👆</div>
     </div>
-    <p class="cd" id="cd">&nbsp;</p>
+    <div class="countdown-wrap" id="countdownWrap" aria-label="Countdown to the wedding">
+      <p class="countdown-title">Counting down to the celebration</p>
+      <div class="countdown" id="cd" role="timer" aria-live="polite">
+        <div class="countdown-unit"><strong id="cdDays">0</strong><span>Days</span></div>
+        <div class="countdown-unit"><strong id="cdHours">00</strong><span>Hours</span></div>
+        <div class="countdown-unit"><strong id="cdMinutes">00</strong><span>Minutes</span></div>
+        <div class="countdown-unit"><strong id="cdSeconds">00</strong><span>Seconds</span></div>
+      </div>
+    </div>
     <a class="btn" id="cal" target="_blank" rel="noopener">Add to calendar</a>
   </section>
 
@@ -400,10 +415,10 @@ car($('#scar'),PH.map((s,i)=>({s,c:CAP[i]})),o=>{const d=document.createElement(
 const T=new Date('2027-01-20T12:00:00+05:30');let cdVis=true;
 $('#cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Vatsal & Muskan – Shubh Phere')+'&dates=20270120T063000Z/20270120T083000Z&location='+encodeURIComponent('Agrasen Vatika, Ratlam');
 $('#mp').href=MAP;$('#dir').href=MAP;
-function cdTick(){if(!cdVis)return;let s=Math.max(0,Math.floor((T-Date.now())/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
- $('#cd').textContent=s?d+'d · '+String(h).padStart(2,'0')+'h · '+String(m).padStart(2,'0')+'m · '+String(s%60).padStart(2,'0')+'s':'Today is the day'}
+function cdTick(){if(!cdVis)return;const s=Math.max(0,Math.floor((T-Date.now())/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+ $('#cdDays').textContent=d;$('#cdHours').textContent=String(h).padStart(2,'0');$('#cdMinutes').textContent=String(m).padStart(2,'0');$('#cdSeconds').textContent=String(s%60).padStart(2,'0');$('#cd').classList.toggle('finished',s===0)}
 cdTick();setInterval(cdTick,1000);
-new IntersectionObserver(e=>{cdVis=e[0].isIntersecting;cdTick()}).observe($('#cd'));
+new IntersectionObserver(e=>{cdVis=e[0].isIntersecting;cdTick()}).observe($('#countdownWrap'));
 $('#cp').onclick=async()=>{const t='Agrasen Vatika, Ratlam',b=$('#cp');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy address',1800)};
 for(let i=0;i<12;i++){const s=document.createElement('i');s.className='sp';s.style.cssText='left:'+(6+Math.random()*88)+'%;top:'+(6+Math.random()*88)+'%;animation-delay:-'+Math.random()*2.4+'s';$('#rcd').appendChild(s)}
 /* ---- scroll scroll ---- */
